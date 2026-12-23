@@ -524,9 +524,14 @@ try {
         & w32tm.exe /resync /force 2>$null | Out-Null;
         Start-Sleep -Seconds 3;
         $status = (& w32tm.exe /query /status 2>$null) -join "`n";
-        if ($status -match 'Last Successful Sync Time:\s*(.+)') {
+        if ($status -match '(?:Last Successful Sync Time|上次成功同步时间):\s*(.+)') {
             $lastSync = $Matches[1].Trim();
-            if ($lastSync -notmatch 'unspecified|未指定') { $synced = $true; break; }
+            if ($lastSync -notmatch 'unspecified|未指定') {
+                $parsedSync = [DateTime]::MinValue;
+                if ([DateTime]::TryParse($lastSync, [ref]$parsedSync)) {
+                    if (([DateTime]::Now - $parsedSync).TotalMinutes -lt 10) { $synced = $true; break; }
+                } else { $synced = $true; break; }
+            }
         }
         Write-Host "[!] 第 $i 次同步未确认，3 秒后重试..." -ForegroundColor Yellow;
         Start-Sleep -Seconds 3;
@@ -539,12 +544,23 @@ try {
     # 校验偏差：与 timeapi 对比（走 HTTPS，可经代理）
     try {
         $ref = Invoke-RestMethod -Uri "https://timeapi.io/api/time/current/zone?timeZone=UTC" -TimeoutSec 10 -ErrorAction Stop;
-        $refUtc = [DateTime]::Parse($ref.dateTime).ToUniversalTime();
+        $refUtc = [DateTime]::SpecifyKind([DateTime]::Parse($ref.dateTime), [DateTimeKind]::Utc);
         $drift = ([DateTime]::UtcNow - $refUtc).TotalSeconds;
         if ([Math]::Abs($drift) -le 5) {
             Write-Host ("[成功] 时钟偏差校验通过：{0:N1} 秒" -f $drift) -ForegroundColor Green;
         } else {
-            Write-Host ("[警告] 时钟偏差仍有 {0:N1} 秒，建议手动在 设置>时间和语言 中点一次「立即同步」" -f $drift) -ForegroundColor Yellow;
+            Write-Host ("[警告] 时钟偏差仍有 {0:N1} 秒，正在用 HTTPS 参考时间强制校准..." -f $drift) -ForegroundColor Yellow;
+            try {
+                Set-Date -Date $refUtc.ToLocalTime() -ErrorAction Stop | Out-Null;
+                $driftAfter = ([DateTime]::UtcNow - $refUtc).TotalSeconds;
+                if ([Math]::Abs($driftAfter) -le 5) {
+                    Write-Host ("[成功] 已用 HTTPS 参考时间校准时钟，偏差 {0:N1} 秒" -f $driftAfter) -ForegroundColor Green;
+                } else {
+                    Write-Host ("[警告] 强制校准后偏差仍有 {0:N1} 秒，建议手动在 设置>时间和语言 中点一次「立即同步」" -f $driftAfter) -ForegroundColor Yellow;
+                }
+            } catch {
+                Write-Host "[警告] 强制校准失败，建议手动在 设置>时间和语言 中点一次「立即同步」" -ForegroundColor Yellow;
+            }
         }
     } catch {
         Write-Host "[提示] 时钟偏差在线校验跳过（参考源不可达）" -ForegroundColor Gray;
@@ -986,7 +1002,7 @@ if ($ipInfo -and $ipInfo.timezone) {
 Write-Host "`n--- 2.5 系统时钟偏差检查 ---" -ForegroundColor Yellow;
 try {
     $ref = Invoke-RestMethod -Uri "https://timeapi.io/api/time/current/zone?timeZone=UTC" -TimeoutSec 10 -ErrorAction Stop;
-    $refUtc = [DateTime]::Parse($ref.dateTime).ToUniversalTime();
+    $refUtc = [DateTime]::SpecifyKind([DateTime]::Parse($ref.dateTime), [DateTimeKind]::Utc);
     $drift = ([DateTime]::UtcNow - $refUtc).TotalSeconds;
     if ([Math]::Abs($drift) -le 5) {
         Report-Status "时钟偏差" "PASS" ("{0:N1} 秒" -f $drift);
