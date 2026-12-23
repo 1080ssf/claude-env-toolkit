@@ -6,8 +6,6 @@ When one machine runs one account, the environment signals have to agree with ea
 
 This toolkit splits "environment alignment" into three stages. All source code lives in a single file — no obfuscation, no telemetry, nothing phones home.
 
-![Stage 3 environment check (example output)](docs/images/stage3-check-example.png)
-
 ## The three stages
 
 **Stage 1: Cleanup (optional)**
