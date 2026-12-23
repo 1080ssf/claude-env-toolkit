@@ -59,6 +59,16 @@ Your proxy probably does not forward UDP 123. The script measures real drift aga
 **Timezone check warns?**
 Make sure the proxy exit is actually in effect (stage 3 prints the exit IP and its timezone), then re-run stage 2.
 
+## Build something nicer on top of this
+
+The toolkit is deliberately a single file with plaintext source, so it is easy to build on:
+
+- **Layout**: the first half of `Claude-Toolkit.cmd` is a batch launcher; after `#==CLAUDE_TOOLKIT_POWERSHELL==` comes the PowerShell body, with the three stages stored as plaintext here-strings in `$script:StageSources` — edit the stage you want to change
+- **Programmatic use**: `-Action Cleanup / Configure / Verify` runs a single stage; `-Action Library` loads functions without executing, handy for your own scripts
+- **Good extension ideas**: wrap it in a WinForms / WPF GUI, emit check results as JSON for other tools, add backup and one-click restore of environment settings, plug in more IP-verification data sources
+- **Before you edit**: keep CRLF line endings in batch files (pinned via `.gitattributes`); use typographic quotes or escaping for quotes inside PowerShell strings; mark UTC explicitly in clock math — the author hit all three traps
+- Fork freely under MIT; if you build a better version, PRs and Issue shares are welcome
+
 ## License
 
 MIT

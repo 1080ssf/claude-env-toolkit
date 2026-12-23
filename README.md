@@ -57,6 +57,16 @@
 **时区检测 WARN？**
 先确认代理出口已生效（第三阶段会显示出口 IP 与所在时区），再重跑第二阶段。
 
+## 想做得更精美？以本项目为基座
+
+这个工具箱故意做成单文件、明文源码，就是为了方便你在此基础上继续打磨：
+
+- **结构**：`Claude-Toolkit.cmd` 前半段是批处理启动器，`#==CLAUDE_TOOLKIT_POWERSHELL==` 之后是 PowerShell 主体；三个阶段的源码以明文 here-string 存在 `$script:StageSources` 里，改哪一阶段就改哪一段
+- **可编程调用**：支持 `-Action Cleanup / Configure / Verify` 单独运行某一阶段，`-Action Library` 只加载函数不执行，方便你自己的脚本引用
+- **适合扩展的方向**：套一层 WinForms / WPF 图形界面、把检测结果输出成 JSON 给其他工具消费、增加环境配置的备份与一键还原、接入更多 IP 验真数据源
+- **改之前注意**：批处理文件请保持 CRLF 换行（仓库已用 `.gitattributes` 固定）；PowerShell 字符串里嵌引号要用中文引号或转义；时钟计算记得标注 UTC，这三个坑作者都踩过
+- 欢迎 Fork 后按 MIT 协议自由使用，做了更好的版本也欢迎回来提 PR 或在 Issue 里分享
+
 ## License
 
 MIT
