@@ -6,8 +6,6 @@
 
 [English](README.en.md)
 
-![第三阶段环境检测（示例输出）](docs/images/stage3-check-example.png)
-
 ## 三个阶段
 
 **第一阶段：环境清理（可选）**
