@@ -544,7 +544,7 @@ try {
         if ([Math]::Abs($drift) -le 5) {
             Write-Host ("[成功] 时钟偏差校验通过：{0:N1} 秒" -f $drift) -ForegroundColor Green;
         } else {
-            Write-Host ("[警告] 时钟偏差仍有 {0:N1} 秒，建议手动在 设置>时间和语言 中点一次"立即同步"" -f $drift) -ForegroundColor Yellow;
+            Write-Host ("[警告] 时钟偏差仍有 {0:N1} 秒，建议手动在 设置>时间和语言 中点一次「立即同步」" -f $drift) -ForegroundColor Yellow;
         }
     } catch {
         Write-Host "[提示] 时钟偏差在线校验跳过（参考源不可达）" -ForegroundColor Gray;
