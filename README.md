@@ -6,6 +6,11 @@
 
 [English](README.en.md)
 
+![第三阶段环境检测实测（IP 已打码）](docs/images/stage3-check.png)
+
+![第二阶段环境配置实测（IP 与本地路径已打码）](docs/images/stage2-configure.png)
+
+
 ## 三个阶段
 
 **第一阶段：环境清理（可选）**

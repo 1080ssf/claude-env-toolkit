@@ -2,9 +2,14 @@
 
 [中文说明](README.md)
 
+![Stage 3 environment check, real run (IP redacted)](docs/images/stage3-check.png)
+
+![Stage 2 environment configure, real run (IP and local paths redacted)](docs/images/stage2-configure.png)
+
 When one machine runs one account, the environment signals have to agree with each other. If your exit IP is in the US but your timezone, region, language, DNS and system clock still say otherwise, that inconsistency is the loudest anomaly of all.
 
 This toolkit splits "environment alignment" into three stages. All source code lives in a single file — no obfuscation, no telemetry, nothing phones home.
+
 
 ## The three stages
 
