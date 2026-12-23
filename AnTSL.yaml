@@ -1,0 +1,48 @@
+# AnyTLS 链式代理配置模板（Clash / Mihomo 内核）
+# 用法：把你自己的前置节点和出口节点信息填入下方空字段，
+# 保存后导入 Clash Verge Rev 等客户端，在「出口选择」组中选中 AnyTLS后置。
+# 链路：本机 -> AnyTLS前置 -> AnyTLS后置（出口） -> 目标网站
+
+mixed-port: 7890
+allow-lan: false
+bind-address: 127.0.0.1
+mode: rule
+log-level: info
+ipv6: false
+profile:
+  store-selected: true
+
+proxies:
+  - name: AnyTLS前置
+    type: anytls
+    server: ''
+    port: 0
+    password: ''
+    sni: ''
+    fingerprint: ''
+    skip-cert-verify: false
+    udp: true
+
+  - name: AnyTLS后置
+    type: anytls
+    server: ''
+    port: 0
+    password: ''
+    sni: ''
+    fingerprint: ''
+    skip-cert-verify: false
+    udp: true
+    dialer-proxy: AnyTLS前置
+
+proxy-groups:
+  - name: 出口选择
+    type: select
+    proxies:
+      - AnyTLS后置
+
+rules:
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - MATCH,出口选择
