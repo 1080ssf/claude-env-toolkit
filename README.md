@@ -70,3 +70,7 @@
 ## License
 
 MIT
+
+## 社区
+
+本项目在 [LINUX DO](https://linux.do) 社区分享，感谢佬友们的反馈与建议。
